@@ -1,0 +1,4 @@
+numpy
+pyusb          # envoi.py
+pillow         # simulation.py --gif (facultatif)
+libusb1        # bench_usb.py seulement (facultatif)

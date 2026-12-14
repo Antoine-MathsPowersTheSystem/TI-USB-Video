@@ -17,6 +17,8 @@ Lancer d'abord Asm(prgmGRIS) (ou Asm(prgmMONO)) sur la calculatrice.
     python3 envoi.py billard.bin --essai       # sans calculatrice : teste la cadence
     python3 envoi.py billard.bin --sans-saut   # tout envoyer, meme en retard
 
+Memes commandes pour MONOR/GRISR (delai LCD mesure) et MONOX/GRISX (diagnostic).
+
 Temps reel : si l'envoi prend plus d'une periode de retard, les images en
 retard sont SAUTEES (comme un lecteur video), pour que la video garde sa
 duree. --sans-saut envoie toutes les images, quitte a ralentir.
@@ -72,7 +74,7 @@ def calculatrice() -> Iterator[usb.core.Endpoint]:
         sys.exit("Calculatrice introuvable (0451:e003).")
     # Ne PAS reconfigurer une calculatrice deja configuree : SET_CONFIGURATION
     # est une requete de controle (endpoint 0) a laquelle seule repond la
-    # routine d'interruption de l'OS. BILL13 tourne sans interruptions : la
+    # routine d'interruption de l'OS. GRIS et MONO tournent sans interruptions : la
     # requete echouerait au bout de 5 s, puis Linux refuserait toutes les
     # ecritures (Errno 5). Le noyau configure deja la TI a l'enumeration.
     try:
@@ -92,7 +94,7 @@ def calculatrice() -> Iterator[usb.core.Endpoint]:
 
 
 class FausseCalculatrice:
-    """--essai : imite une ecriture de ~11 ms (mesure BILL13, 36 paquets)."""
+    """--essai : imite une ecriture de ~11 ms (mesure en reception seule, 36 paquets)."""
 
     def __init__(self, duree_s: float = 0.011) -> None:
         self.duree_s = duree_s

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Simulation de billard idealiste pour l'ecran TI-84 Plus (96 x 64).
-Version 1.4
+Generateur de videos de test du projet TI-USB-Video.
 
 Modele physique
 ---------------
@@ -17,14 +17,16 @@ son disque ne sorte jamais de l'ecran.
 
 Formats binaires
 ----------------
-Par defaut : S3, 2304 octets par image (3 sous-images de 768 octets).
+Par defaut : S3, 2304 octets par image (3 sous-images de 768 octets),
+  lu par GRIS.8xp.
   Chaque pixel de niveau v (0..3) est allume v fois sur 3.
   La repartition spatiale utilise (x + y + k) % 3 == 2.
 
---g4 : 1536 octets/image, deux plans S/C entrelaces.
---nb : 768 octets/image, noir et blanc.
+--g4 : 1536 octets/image, deux plans S/C entrelaces (ancien format,
+       non lu par les programmes actuels).
+--nb : 768 octets/image, noir et blanc, lu par MONO.8xp.
 --gris N : N niveaux par modulation temporelle sigma-delta,
-          768 octets/image (N >= 2).
+          768 octets/image (N >= 2), lu par MONO.8xp.
 
 Les octets sont ranges par colonne : 8 pixels verticaux par octet,
 bit 7 pour le pixel du haut.
@@ -557,10 +559,10 @@ def main() -> None:
     nb_images = len(flux) // taille_image
     duree_reelle = nb_images / args.fps
     noms = {
-        "s3": "S3 / BILL13",
-        "g4": "G4 / BILL11-BILL12",
-        "nb": "noir et blanc / BILLARD 1.0",
-        "sigma": f"sigma-delta ({args.gris} niveaux)",
+        "s3": "S3 / GRIS",
+        "g4": "G4 (ancien format)",
+        "nb": "noir et blanc / MONO",
+        "sigma": f"sigma-delta ({args.gris} niveaux) / MONO",
     }
     print(
         f"{args.sortie} : {nb_images} images de {taille_image} octets, "

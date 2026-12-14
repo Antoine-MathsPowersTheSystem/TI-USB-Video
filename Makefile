@@ -1,5 +1,5 @@
 # ============================================================
-# BILLARD - lecteurs video USB pour TI-84 Plus
+# TI-USB-Video - lecteurs video USB pour TI-84 Plus
 #   make            build/MONO.8xp (noir et blanc) et build/GRIS.8xp (4 gris)
 #   make rapide     MONOR, GRISR : sans test d'occupation du LCD ; le delai
 #                   (port 2A) est MESURE au demarrage (calib.inc) puis

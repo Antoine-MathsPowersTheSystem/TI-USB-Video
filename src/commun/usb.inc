@@ -8,7 +8,7 @@
 ;   Detruit : A, B, C.
 ; Test "paquet pret" = bit 0 du port 94 (RxPktRdy), comme l'OS. Un paquet
 ; dont le compteur (port 96) vaut 0 est quand meme libere : le tester par
-; le compteur bloquait la reception (BILL13X : P94 = 3, P96 = 0).
+; le compteur bloquait la reception (observe en diagnostic : P94 = 3, P96 = 0).
 ;
 ; Optimisations (WikiTI, Z80 Optimization : boucles deroulees) :
 ;   - paquet plein de 64 octets : 4 x 16 INI (16 cycles par octet + 12 par

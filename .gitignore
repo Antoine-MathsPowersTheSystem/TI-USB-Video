@@ -1,0 +1,9 @@
+# Produits de compilation (make)
+build/
+
+# Python
+__pycache__/
+*.pyc
+
+# Videos generees par simulation.py (make video) : reproductibles, parfois lourdes
+pc/*.bin

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Verifie, sans calculatrice, que le format produit par simulation.py et
-l'algorithme d'affichage de BILL11.asm donnent bien les bons gris.
+l'algorithme d'affichage de l'ancien BILL11.asm (format g4, historique du
+projet) donnent bien les bons gris, et que le format S3 lu par GRIS.8xp
+(3 sous-images calculees par le PC) produit exactement le meme affichage.
 
 On rejoue EXACTEMENT ce que fait l'ASM (memes masques, meme rotation des
 registres D/E/C, meme increment de s0 par colonne) pour les 3 sous-images,
@@ -14,7 +16,7 @@ import numpy as np
 
 import simulation as S
 
-TAB_MASQUES = [0xDB, 0xB6, 0x6D, 0xDB, 0xB6, 0x6D]  # = tabMasques de BILL11.asm
+TAB_MASQUES = [0xDB, 0xB6, 0x6D, 0xDB, 0xB6, 0x6D]  # = tabMasques de l'ancien BILL11.asm
 
 
 def masque_attendu(s):
@@ -67,7 +69,7 @@ def main():
         frac = sous_image_asm(t, k).mean()
         assert abs(frac - 1 / 3) < 0.01, f"repartition gris clair sous-image {k}: {frac}"
 
-    # v1.3 : les 3 sous-images calculees par le PC == ce que calculait l'ASM v1.1
+    # S3 (GRIS) : les 3 sous-images calculees par le PC == ce que calculait BILL11
     s3 = S.niveaux_vers_s3(niveaux)
     assert len(s3) == 2304
     for k in range(3):
@@ -75,7 +77,7 @@ def main():
                 == sous_image_asm(tampon, k)).all(), f"s3 sous-image {k}"
     assert (S.s3_vers_niveaux(s3) == niveaux).all(), "s3 aller-retour"
 
-    print("OK : format, masques, rotation, 4 niveaux et format s3 (v1.3) verifies "
+    print("OK : format, masques, rotation, 4 niveaux et format s3 (GRIS) verifies "
           "(chaque pixel allume 2S + C fois sur 3, phases reparties en diagonale).")
 
 

@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Banc d'essai USB : PyUSB contre python-libusb1 (usb1).
 
-A utiliser avec BILLNN.8xp sur la calculatrice (reception seule, ni halt
-ni affichage) : la TI ne fait presque rien, ce qu'on mesure est donc le
-cote PC + le lien USB.
+A utiliser avec un programme TI qui recoit sans afficher (BILLNN.8xp de
+l'historique du projet, non inclus dans ce depot) : la TI ne fait presque
+rien, ce qu'on mesure est donc le cote PC + le lien USB. Ce banc a conduit
+au choix de PyUSB synchrone, une ecriture par image (voir README).
+Avec MONO a la place, on mesure aussi l'affichage.
 
 Modes mesures (le meme flux d'images de 768 octets pour tous) :
   pyusb        PyUSB, une ecriture synchrone par image
@@ -60,7 +62,7 @@ def ouvrir_pyusb():
         sys.exit("Calculatrice introuvable (0451:e003).")
     # Ne PAS reconfigurer une calculatrice deja configuree : SET_CONFIGURATION
     # est une requete de controle (endpoint 0) a laquelle repond l'OS de la TI
-    # sous interruption. BILL13 tourne sans interruptions : la requete echoue
+    # sous interruption. Nos programmes tournent sans interruptions : la requete echoue
     # au bout de 5 s et Linux refuse ensuite toutes les ecritures (Errno 5).
     # Le noyau configure deja la TI a l'enumeration (bConfigurationValue = 1).
     try:
