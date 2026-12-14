@@ -192,3 +192,11 @@ au triple tampon et au réglage matériel du délai LCD. Les principales leçons
 - WikiTI, ports du TI-83 Plus / TI-84 Plus : <https://wikiti.brandonw.net/index.php/83Plus:Ports>
 - Rétro-ingénierie de l'OS 2.55MP (routines USB et LCD de l'OS).
 - Fiches des contrôleurs LCD Toshiba T6A04 / T6K04.
+
+## Licence
+
+Code du projet sous licence [MIT](LICENSE).
+
+Exception : `inc/ti83plus_z88dk.inc` est une adaptation pour z88dk du fichier
+`ti83plus.inc` du SDK de Texas Instruments (© 1999, 2001 Texas Instruments) ;
+il n'est pas couvert par la licence MIT et reste soumis aux conditions de TI.
