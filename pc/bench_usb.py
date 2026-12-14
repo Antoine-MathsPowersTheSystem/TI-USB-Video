@@ -17,7 +17,8 @@ Modes mesures (le meme flux d'images de 768 octets pour tous) :
 
 Pour chaque mode : images/s, debit, et la distribution des intervalles
 entre deux fins d'image (mediane, 95e centile, max), sauf pour les modes
-"bloc" (un seul chronometre).
+"bloc" (un seul chronometre). Temps en nanosecondes entiers sur l'horloge
+monotone (time.perf_counter_ns), convertis seulement a l'affichage.
 
     Asm(prgmBILLNN) sur la TI, puis :
     python3 bench_usb.py                     # tous les modes, 600 images
@@ -36,6 +37,8 @@ import usb1  # type: ignore[import-untyped]
 VID, PID = 0x0451, 0xE003
 EP_OUT = 0x02
 OCTETS_IMAGE = 768
+NS_PAR_S = 1_000_000_000
+NS_PAR_MS = 1_000_000
 TIMEOUT_MS = 2000
 ECHAUFFEMENT = 10  # premieres images ignorees dans les statistiques
 
@@ -82,7 +85,7 @@ def mode_pyusb(images):
         fins = []
         for im in images:
             ep.write(im, timeout=TIMEOUT_MS)
-            fins.append(time.perf_counter())
+            fins.append(time.perf_counter_ns())
         return fins
     finally:
         usb.util.dispose_resources(dev)
@@ -92,9 +95,9 @@ def mode_pyusb_bloc(images):
     dev, ep = ouvrir_pyusb()
     try:
         flux = b"".join(images)
-        t0 = time.perf_counter()
+        t0 = time.perf_counter_ns()
         ep.write(flux, timeout=TIMEOUT_MS + 20 * len(images))
-        return [t0, time.perf_counter()]
+        return [t0, time.perf_counter_ns()]
     finally:
         usb.util.dispose_resources(dev)
 
@@ -127,16 +130,16 @@ def mode_usb1(images):
         fins = []
         for im in images:
             u.h.bulkWrite(EP_OUT, im, timeout=TIMEOUT_MS)
-            fins.append(time.perf_counter())
+            fins.append(time.perf_counter_ns())
         return fins
 
 
 def mode_usb1_bloc(images):
     with Usb1() as u:
         flux = b"".join(images)
-        t0 = time.perf_counter()
+        t0 = time.perf_counter_ns()
         u.h.bulkWrite(EP_OUT, flux, timeout=TIMEOUT_MS + 20 * len(images))
-        return [t0, time.perf_counter()]
+        return [t0, time.perf_counter_ns()]
 
 
 def mode_usb1_async(images, en_vol):
@@ -155,7 +158,7 @@ def mode_usb1_async(images, en_vol):
                 erreurs.append(tr.getStatus())
                 actifs[0] -= 1
                 return
-            fins.append(time.perf_counter())
+            fins.append(time.perf_counter_ns())
             im = next(suivantes, None)
             if im is None or erreurs:
                 actifs[0] -= 1
@@ -185,17 +188,16 @@ def mode_usb1_async(images, en_vol):
 # Statistiques
 # ------------------------------------------------------------
 def resumer(nom, fins, n_images, debut):
+    """fins, debut : instants en ns (entiers). Durees rendues en ns entiers."""
     if len(fins) == 2 and n_images > 2:  # mode "bloc"
-        duree = fins[1] - fins[0]
-        return dict(nom=nom, ips=n_images / duree, ko=n_images * OCTETS_IMAGE / duree / 1000,
+        return dict(nom=nom, n=n_images, duree_ns=fins[1] - fins[0],
                     med=None, p95=None, mx=None)
     fins = [debut] + fins
-    inter = [(b - a) * 1000 for a, b in zip(fins, fins[1:])][ECHAUFFEMENT:]
-    duree = fins[-1] - fins[ECHAUFFEMENT]
+    inter = [b - a for a, b in zip(fins, fins[1:])][ECHAUFFEMENT:]
     n = len(inter)
     inter_tri = sorted(inter)
-    return dict(nom=nom, ips=n / duree, ko=n * OCTETS_IMAGE / duree / 1000,
-                med=statistics.median(inter), p95=inter_tri[int(0.95 * (n - 1))],
+    return dict(nom=nom, n=n, duree_ns=fins[-1] - fins[ECHAUFFEMENT],
+                med=statistics.median_low(inter), p95=inter_tri[int(0.95 * (n - 1))],
                 mx=inter_tri[-1])
 
 
@@ -222,7 +224,7 @@ def main():
     resultats = []
     for nom in args.modes:
         time.sleep(0.5)  # laisse la TI vider son FIFO entre deux modes
-        debut = time.perf_counter()
+        debut = time.perf_counter_ns()
         try:
             fins = MODES[nom](images)
         except (usb.core.USBError, usb1.USBError) as e:
@@ -234,8 +236,10 @@ def main():
 
     print(f"\n{'mode':12s} {'i/s':>7s} {'Ko/s':>7s} {'med ms':>7s} {'p95 ms':>7s} {'max ms':>7s}")
     for r in resultats:
-        f = lambda v: f"{v:7.2f}" if v is not None else "      -"
-        print(f"{r['nom']:12s} {r['ips']:7.1f} {r['ko']:7.1f} {f(r['med'])} {f(r['p95'])} {f(r['mx'])}")
+        f = lambda v: f"{v / NS_PAR_MS:7.3f}" if v is not None else "      -"
+        ips = r["n"] * NS_PAR_S / r["duree_ns"]
+        ko = ips * OCTETS_IMAGE / 1000
+        print(f"{r['nom']:12s} {ips:7.1f} {ko:7.1f} {f(r['med'])} {f(r['p95'])} {f(r['mx'])}")
 
 
 if __name__ == "__main__":
