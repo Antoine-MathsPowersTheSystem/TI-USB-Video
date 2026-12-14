@@ -190,7 +190,9 @@ au triple tampon et au réglage matériel du délai LCD. Les principales leçons
 ## Références
 
 - WikiTI, ports du TI-83 Plus / TI-84 Plus : <https://wikiti.brandonw.net/index.php/83Plus:Ports>
-- Rétro-ingénierie de l'OS 2.55MP (routines USB et LCD de l'OS).
+- siraben, *ti84p-re* : rétro-ingénierie de l'OS 2.55MP de la TI-84 Plus
+  (routines USB et LCD de l'OS) : <https://siraben.github.io/ti84p-re/>
+  (sources : <https://github.com/siraben/ti84p-re>).
 - Fiches des contrôleurs LCD Toshiba T6A04 / T6K04.
 
 ## Licence
